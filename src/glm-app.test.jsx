@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, fireEvent, act } from '@testing-library/react'
+import { act } from 'react'
+import { render, fireEvent } from '@testing-library/react'
 import App from './App'
 import { answers } from './assets/data/threeLetterWords'
 
