@@ -36,18 +36,21 @@ const Navbar = ({ isDark, setIsDark, isColorBlind, setIsColorBlind }) => {
           <div className='nav-right'>
             <button
               className='btn nav-btn info'
+              aria-label='How to play'
               onClick={() => setInfoModalOpen(true)}
             >
               <AiOutlineInfoCircle className='icon nav-icon' />
             </button>
             <button
               className='btn nav-btn stats'
+              aria-label='Statistics'
               onClick={() => setStatsModalOpen(true)}
             >
               <IoIosStats className='icon nav-icon' />
             </button>
             <button
               className='btn nav-btn settings'
+              aria-label='Settings'
               onClick={() => setOptionsModalOpen(true)}
             >
               <AiOutlineSetting className='settings-icon nav-icon' />
@@ -62,7 +65,7 @@ const Navbar = ({ isDark, setIsDark, isColorBlind, setIsColorBlind }) => {
       <Modal
         isOpen={supportModalOpen}
         onRequestClose={closeSupportModal}
-        contentLabel='Example Modal'
+        contentLabel='Support'
         className='support-modal modal'
         style={{
           overlay: {
@@ -86,7 +89,7 @@ const Navbar = ({ isDark, setIsDark, isColorBlind, setIsColorBlind }) => {
       >
         <>
           <h2>Content will go here</h2>
-          <button className='close-modal-btn btn' onClick={closeSupportModal}>
+          <button className='close-modal-btn btn' aria-label='Close' onClick={closeSupportModal}>
             <AiOutlineClose />
           </button>
           <div className='completed-text'>More content</div>

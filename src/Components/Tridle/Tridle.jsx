@@ -204,7 +204,7 @@ const Tridle = () => {
   }, [currWord, currWordValid])
 
   return (
-    <div className='tridle-container'>
+    <main className='tridle-container'>
       <EndGameModal
         gameOverModal={gameOverModal}
         setGameOverModal={setGameOverModal}
@@ -230,7 +230,7 @@ const Tridle = () => {
         deleteLetter={deleteLetter}
         submitWord={submitWord}
       />
-    </div>
+    </main>
   )
 }
 

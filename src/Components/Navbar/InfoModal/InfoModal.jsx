@@ -45,7 +45,7 @@ const InfoModal = ({ infoModalOpen, setInfoModalOpen }) => {
     <Modal
       isOpen={infoModalOpen}
       onRequestClose={closeInfoModal}
-      contentLabel='Example Modal'
+      contentLabel='How to play'
       className='info-modal modal'
       style={{
         overlay: {
@@ -57,7 +57,7 @@ const InfoModal = ({ infoModalOpen, setInfoModalOpen }) => {
         },
       }}
     >
-      <button className='close-modal-btn btn' onClick={closeInfoModal}>
+      <button className='close-modal-btn btn' aria-label='Close' onClick={closeInfoModal}>
         <AiOutlineClose />
       </button>
       <div className='modal-content'>
@@ -96,7 +96,7 @@ const InfoModal = ({ infoModalOpen, setInfoModalOpen }) => {
             className='support'
             style={{ color: primaryBackground }}
           >
-            <SiBuymeacoffee className='icon' /> Support me :){' '}
+            <SiBuymeacoffee className='icon' aria-hidden='true' /> Support me :){' '}
             <BsArrowRightShort className='arrow-icon icon' />
           </a>
         </div>

@@ -33,7 +33,7 @@ const GameStatsModal = ({ statsModalOpen, setStatsModalOpen }) => {
     <Modal
       isOpen={statsModalOpen}
       onRequestClose={closeStatsModal}
-      contentLabel='Example Modal'
+      contentLabel='Statistics'
       className='game-stats-modal modal'
       style={{
         overlay: {
@@ -46,7 +46,7 @@ const GameStatsModal = ({ statsModalOpen, setStatsModalOpen }) => {
       }}
     >
       <>
-        <button className='close-modal-btn btn' onClick={closeStatsModal}>
+        <button className='close-modal-btn btn' aria-label='Close' onClick={closeStatsModal}>
           <AiOutlineClose />
         </button>
         <div className='content'>

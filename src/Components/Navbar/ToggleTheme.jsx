@@ -4,6 +4,8 @@ const ToggleTheme = ({ isDark, setIsDark }) => {
   return (
     <button
       className='light-dark-toggle-btn btn'
+      aria-label='Dark theme'
+      aria-pressed={isDark}
       onClick={() => setIsDark(!isDark)}
     >
       <BsCircle
