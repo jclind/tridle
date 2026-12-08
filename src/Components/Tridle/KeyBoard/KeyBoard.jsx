@@ -138,7 +138,7 @@ const KeyBoard = ({ pastWords, addLetter, deleteLetter, submitWord }) => {
         </button>
       </div>
       <div className='row row-3'>
-        <button className='key btn enter' onClick={submitWord}>
+        <button className='key btn enter' aria-label='Enter' onClick={submitWord}>
           <BsArrowReturnLeft className='icon' />
         </button>
         <button
@@ -183,7 +183,7 @@ const KeyBoard = ({ pastWords, addLetter, deleteLetter, submitWord }) => {
         >
           m
         </button>
-        <button className='key delete btn' onClick={deleteLetter}>
+        <button className='key delete btn' aria-label='Delete' onClick={deleteLetter}>
           <FiDelete className='icon' />
         </button>
       </div>

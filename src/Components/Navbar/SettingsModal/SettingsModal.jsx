@@ -28,7 +28,7 @@ const SettingsModal = ({
     <Modal
       isOpen={optionsModalOpen}
       onRequestClose={closeOptionsModal}
-      contentLabel='Example Modal'
+      contentLabel='Settings'
       className='settings-modal modal'
       style={{
         overlay: {
@@ -52,7 +52,7 @@ const SettingsModal = ({
     >
       <>
         <h2>Settings</h2>
-        <button className='close-modal-btn btn' onClick={closeOptionsModal}>
+        <button className='close-modal-btn btn' aria-label='Close' onClick={closeOptionsModal}>
           <AiOutlineClose />
         </button>
         <div className='content'>

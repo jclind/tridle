@@ -76,7 +76,7 @@ const EndGameModal = ({
     <Modal
       isOpen={gameOverModal}
       onRequestClose={closeModal}
-      contentLabel='Example Modal'
+      contentLabel='Game over'
       className='game-over-modal modal'
       style={{
         overlay: {
@@ -91,7 +91,7 @@ const EndGameModal = ({
       {gameStatus === 'WON' ? (
         <>
           <h2>Puzzle Solved!</h2>
-          <button className='close-modal-btn btn' onClick={closeModal}>
+          <button className='close-modal-btn btn' aria-label='Close' onClick={closeModal}>
             <AiOutlineClose />
           </button>
           <div className='completed-text'>
@@ -113,7 +113,7 @@ const EndGameModal = ({
       ) : (
         <>
           <h2>You'll get 'em next time!</h2>
-          <button className='close-modal-btn btn' onClick={closeModal}>
+          <button className='close-modal-btn btn' aria-label='Close' onClick={closeModal}>
             <AiOutlineClose />
           </button>
           <div className='completed-text'>

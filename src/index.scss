@@ -86,3 +86,14 @@ input {
   margin: 0 auto;
   padding-top: $page-top-padding;
 }
+
+// .btn and a few modal rules remove the outline, which left keyboard users
+// with no focus ring. :focus-visible keeps mouse and touch clicks ring-free.
+// The on-screen keys are left out: Chrome shows the ring on a clicked key as
+// soon as the player types on a real keyboard, and keyboard players type
+// letters directly anyway.
+button:not(.key):focus-visible,
+a:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: 2px;
+}
