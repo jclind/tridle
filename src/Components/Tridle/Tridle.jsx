@@ -196,6 +196,19 @@ const Tridle = () => {
     setCurrWord([])
   }
 
+  // Chrome focuses a button on a mouse click, and Enter then clicks it again:
+  // after C, A, T on the on-screen keys, Enter submitted CAT and typed a second
+  // T. Clicked buttons don't take focus, so Enter only means submit.
+  useEffect(() => {
+    const keepFocusOffButtons = e => {
+      if (e.target.closest('.modal') || !e.target.closest('button')) return
+      e.preventDefault()
+      document.activeElement.blur()
+    }
+    document.addEventListener('mousedown', keepFocusOffButtons)
+    return () => document.removeEventListener('mousedown', keepFocusOffButtons)
+  }, [])
+
   // Event Listeners
   useEffect(() => {
     // If the currWord is LTRS_IN_WORD characters long, check it's validity as a word
@@ -211,6 +224,8 @@ const Tridle = () => {
       // Keys pressed while a dialog is open are for the dialog
       if (document.body.classList.contains('ReactModal__Body--open')) return
       if (gameStatus === 'IN_PROGRESS') {
+        // Enter belongs to the button the player tabbed to, if there is one
+        if (e.key === 'Enter' && e.target.closest?.('button, a')) return
         // If a letter is typed, add that letter to the current word as long as the current word isn't max length
         if (
           e.key.length === 1 &&
@@ -219,6 +234,8 @@ const Tridle = () => {
           !e.ctrlKey &&
           !e.metaKey
         ) {
+          // A closed dialog hands focus back to the button that opened it
+          document.activeElement.blur()
           if (currWord.length >= LTRS_IN_WORD) {
             return
           }

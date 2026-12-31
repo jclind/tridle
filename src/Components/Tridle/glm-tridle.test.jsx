@@ -332,6 +332,42 @@ describe('keys that are not guesses', () => {
   })
 })
 
+// The browser also clicks a focused button on Enter, which jsdom doesn't do,
+// so these check where the focus is and who handles the key.
+describe('Enter and the focused button', () => {
+  it('leaves Enter to a button the player tabbed to', () => {
+    pinAnswer('CAT')
+    render(<Tridle />)
+    typeWord('dog')
+
+    const key = screen.getByRole('button', { name: 'Delete' })
+    key.focus()
+    fireEvent.keyDown(key, { key: 'Enter' })
+
+    expect(readGame().selectedRow).toBe(0)
+  })
+
+  it('takes the focus off a button once the player types a letter', () => {
+    pinAnswer('CAT')
+    render(<Tridle />)
+    screen.getByRole('button', { name: 'Delete' }).focus()
+
+    typeWord('d')
+
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('does not focus a button clicked with the mouse', () => {
+    pinAnswer('CAT')
+    render(<Tridle />)
+
+    // fireEvent returns false when the default, focusing it, is prevented
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'g' }))).toBe(
+      false
+    )
+  })
+})
+
 describe('keyboard colours', () => {
   it('keeps a key yellow when the same guess also greys a repeat of it', () => {
     // AHA against CAT colours in/nin/nin. The A key must stay yellow.
