@@ -18,18 +18,24 @@ export function useDailyAnswer() {
   const [answer, setAnswer] = useState(getAnswer)
 
   useEffect(() => {
-    // Update answer at the start of every day
+    // Update answer at the start of every day. A sleeping laptop stops timers
+    // but not the clock, so one long timer until midnight ran hours late the
+    // next morning. This looks again at least once a minute, and as soon as
+    // the player comes back to the tab.
     let timeoutId
-    const scheduleNextMidnight = () => {
+    const checkDay = () => {
+      clearTimeout(timeoutId)
+      setAnswer(getAnswer)
       const nextMidnight = new Date()
       nextMidnight.setHours(24, 0, 0, 0)
-      timeoutId = setTimeout(() => {
-        setAnswer(getAnswer)
-        scheduleNextMidnight()
-      }, nextMidnight - new Date())
+      timeoutId = setTimeout(checkDay, Math.min(nextMidnight - new Date(), 60000))
     }
-    scheduleNextMidnight()
-    return () => clearTimeout(timeoutId)
+    checkDay()
+    document.addEventListener('visibilitychange', checkDay)
+    return () => {
+      clearTimeout(timeoutId)
+      document.removeEventListener('visibilitychange', checkDay)
+    }
   }, [])
 
   return answer
