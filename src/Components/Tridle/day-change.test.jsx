@@ -147,3 +147,25 @@ describe('two tabs open on the same day', () => {
     expect(readStats()).toMatchObject({ totalGames: 1, winStreak: 1 })
   })
 })
+
+describe('a saved game that is damaged or gone', () => {
+  it('starts a fresh game when the save cannot be read', () => {
+    goToDay(10)
+    localStorage.setItem('current-game', '{bad')
+    const { container } = render(<Tridle />)
+    expect(board(container)).toBe('')
+    expect(readGame()).toMatchObject({ gameStatus: 'IN_PROGRESS', tridleNumber: 10 })
+  })
+
+  it("does not save yesterday's win as today's when storage was cleared", () => {
+    goToDay(10, 23)
+    const { container } = render(<Tridle />)
+    guess(answers[10])
+    localStorage.clear()
+    act(() => {
+      vi.advanceTimersByTime(HOUR)
+    })
+    expect(board(container)).toBe('')
+    expect(readGame()).toMatchObject({ gameStatus: 'IN_PROGRESS', tridleNumber: 11 })
+  })
+})

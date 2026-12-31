@@ -20,12 +20,21 @@ const isSameGame = (savedGame, answer, tridleNumber) =>
   (savedGame.tridleNumber === undefined ||
     savedGame.tridleNumber === tridleNumber)
 
+// A save that can't be read counts as no save, or the whole page stays blank.
+const readSavedGame = () => {
+  try {
+    return JSON.parse(localStorage.getItem('current-game'))
+  } catch {
+    return null
+  }
+}
+
 const Tridle = () => {
   // Get daily answer
   const tridleNumber = useTridleNumber()
   const answer = answerFor(tridleNumber)
 
-  let localCurrGameData = JSON.parse(localStorage.getItem('current-game'))
+  let localCurrGameData = readSavedGame()
 
   const [gameStatus, setGameStatus] = useState(() => {
     if (localCurrGameData && localCurrGameData.gameStatus)
@@ -70,12 +79,13 @@ const Tridle = () => {
     const isNewDay = boardDay.current !== tridleNumber
     boardDay.current = tridleNumber
     if (
-      localCurrGameData &&
-      !isSameGame(localCurrGameData, answer, tridleNumber)
+      localCurrGameData
+        ? !isSameGame(localCurrGameData, answer, tridleNumber)
+        : isNewDay
     ) {
       setLocalStorage('IN_PROGRESS', 0, [], answer, tridleNumber)
       showGame('IN_PROGRESS', 0, [])
-    } else if (isNewDay && localCurrGameData) {
+    } else if (isNewDay) {
       // Another tab already started today's game. The board here still holds
       // yesterday's, so saving it would overwrite today's.
       const { gameStatus, selectedRow, pastWords } = localCurrGameData
@@ -91,7 +101,7 @@ const Tridle = () => {
   // the player finish the same puzzle again, and the stats counted it twice.
   useEffect(() => {
     const followOtherTab = e => {
-      const savedGame = JSON.parse(localStorage.getItem('current-game'))
+      const savedGame = readSavedGame()
       if (
         e.key === 'current-game' &&
         savedGame &&
