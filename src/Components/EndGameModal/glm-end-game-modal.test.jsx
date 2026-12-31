@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { act } from 'react'
 import { render, fireEvent } from '@testing-library/react'
 import EndGameModal from './EndGameModal'
 
@@ -73,10 +74,12 @@ describe('EndGameModal', () => {
     expect(document.body.querySelector('.word').textContent).toBe('CAT')
   })
 
-  it('copies the emoji scorecard to the clipboard', () => {
+  it('copies the emoji scorecard to the clipboard', async () => {
     renderModal({ tridleNumber: 412, pastWords })
 
-    fireEvent.click(document.body.querySelector('button.copy'))
+    await act(async () => {
+      fireEvent.click(document.body.querySelector('button.copy'))
+    })
 
     expect(writeText).toHaveBeenCalledTimes(1)
     // Blank line after the header: the header template ends in \n and each
@@ -85,6 +88,17 @@ describe('EndGameModal', () => {
       'Tridle #412\n\n🟩🟨⬛️\n🟩🟨🟩\n\nhttps://tridle.netlify.app/'
     )
     expect(document.body.textContent).toContain('Copied To Clipboard')
+  })
+
+  it('does not say it copied when the browser refuses', async () => {
+    writeText.mockRejectedValueOnce(new Error('NotAllowedError'))
+    renderModal({ tridleNumber: 412, pastWords })
+
+    await act(async () => {
+      fireEvent.click(document.body.querySelector('button.copy'))
+    })
+
+    expect(document.body.textContent).not.toContain('Copied To Clipboard')
   })
 
   it('builds a grey row for a fully wrong guess', () => {

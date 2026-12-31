@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act } from 'react'
 import { render, screen } from '@testing-library/react'
-import { useDailyAnswer, getTridleNumber } from './useDailyAnswer'
+import { useTridleNumber, answerFor, getTridleNumber } from './useDailyAnswer'
 import { answers } from '../assets/data/threeLetterWords'
 
-// The same start instant useDailyAnswer uses, written with an explicit
+// The same start instant useDailyAnswer.js uses, written with an explicit
 // GMT offset so the tests mean the same moment in any timezone.
 const START = new Date(
   'Wed Mar 30 2022 00:00:00 GMT-0400 (Eastern Daylight Time)'
@@ -19,7 +19,7 @@ const duringAnswerDay = (idx, hour = 11, min = 0, sec = 0, ms = 0) =>
 
 // Minimal harness that puts the hook's answer in the DOM
 const AnswerProbe = () => {
-  const answer = useDailyAnswer()
+  const answer = answerFor(useTridleNumber())
   return <div data-testid='answer'>{answer}</div>
 }
 
@@ -33,7 +33,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('useDailyAnswer', () => {
+describe('the daily answer', () => {
   it('picks the answer for the number of days since the start date', () => {
     vi.setSystemTime(duringAnswerDay(77))
     render(<AnswerProbe />)

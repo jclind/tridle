@@ -15,7 +15,7 @@ const EndGameModal = ({
 }) => {
   const [isCopied, setIsCopied] = useState(false)
 
-  const copyResults = (numGuesses, tridleNumber, pastWords) => {
+  const copyResults = async (numGuesses, tridleNumber, pastWords) => {
     let text = `Tridle #${tridleNumber}\n`
 
     pastWords.forEach(word => {
@@ -34,10 +34,13 @@ const EndGameModal = ({
 
     text += '\n\nhttps://tridle.netlify.app/'
 
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      return // the browser refused, so don't claim it copied
+    }
     setIsCopied(true)
     setTimeout(() => setIsCopied(false), 3000)
-
-    return navigator.clipboard.writeText(text)
   }
 
   const closeModal = () => {

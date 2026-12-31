@@ -1,28 +1,40 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import TridleRow from '../TridleRow/TridleRow'
 import KeyBoard from './KeyBoard/KeyBoard'
 import EndGameModal from '../EndGameModal/EndGameModal'
-import { getTridleNumber } from '../../util/useDailyAnswer'
 import { setLocalStorage, setUserGameStats } from '../../util/setLocalStorage'
 import { logGameEvent } from '../../client/analytics'
 
 import './Tridle.scss'
 import { threeLetterWords } from '../../assets/data/threeLetterWords'
-import { useDailyAnswer } from '../../util/useDailyAnswer'
+import { useTridleNumber, answerFor } from '../../util/useDailyAnswer'
 
 const NUM_GUESSES = 8
 const LTRS_IN_WORD = 3
 
+// The answer alone can't say which day a saved game is from: 52 answers come up
+// more than once, and YET comes up twice in three days. Games saved before the
+// number was stored have only the answer to go by.
+const isSameGame = (savedGame, answer, tridleNumber) =>
+  savedGame.solution === answer &&
+  (savedGame.tridleNumber === undefined ||
+    savedGame.tridleNumber === tridleNumber)
+
+// A save that can't be read counts as no save, or the whole page stays blank.
+const readSavedGame = () => {
+  try {
+    return JSON.parse(localStorage.getItem('current-game'))
+  } catch {
+    return null
+  }
+}
+
 const Tridle = () => {
   // Get daily answer
-  const answer = useDailyAnswer()
-  const [tridleNumber, setTridleNumber] = useState(getTridleNumber)
+  const tridleNumber = useTridleNumber()
+  const answer = answerFor(tridleNumber)
 
-  useEffect(() => {
-    setTridleNumber(getTridleNumber)
-  }, [answer])
-
-  let localCurrGameData = JSON.parse(localStorage.getItem('current-game'))
+  let localCurrGameData = readSavedGame()
 
   const [gameStatus, setGameStatus] = useState(() => {
     if (localCurrGameData && localCurrGameData.gameStatus)
@@ -51,25 +63,56 @@ const Tridle = () => {
     // }
   }, [gameStatus])
 
-  const resetGame = () => {
-    setGameStatus('IN_PROGRESS')
+  const showGame = (gameStatus, selectedRow, pastWords) => {
+    setGameStatus(gameStatus)
     setGameOverModal(false)
-    setSelectedRow(0)
-    setPastWords([])
+    setSelectedRow(selectedRow)
+    setPastWords(pastWords)
     setCurrWord([])
   }
 
-  // Set localStorage if pastWords or answer changes
+  // The day the game on the board belongs to
+  const boardDay = useRef(tridleNumber)
+
+  // Set localStorage if pastWords or the day changes
   useEffect(() => {
-    if (localCurrGameData && localCurrGameData.solution !== answer) {
-      setLocalStorage('IN_PROGRESS', 0, [], answer)
-      resetGame()
+    const isNewDay = boardDay.current !== tridleNumber
+    boardDay.current = tridleNumber
+    if (
+      localCurrGameData
+        ? !isSameGame(localCurrGameData, answer, tridleNumber)
+        : isNewDay
+    ) {
+      setLocalStorage('IN_PROGRESS', 0, [], answer, tridleNumber)
+      showGame('IN_PROGRESS', 0, [])
+    } else if (isNewDay) {
+      // Another tab already started today's game. The board here still holds
+      // yesterday's, so saving it would overwrite today's.
+      const { gameStatus, selectedRow, pastWords } = localCurrGameData
+      showGame(gameStatus, selectedRow, pastWords)
     } else {
-      setLocalStorage(gameStatus, selectedRow, pastWords, answer)
+      setLocalStorage(gameStatus, selectedRow, pastWords, answer, tridleNumber)
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pastWords, answer])
+  }, [pastWords, tridleNumber])
+
+  // Follow the game when another tab plays it. A tab left on an older board let
+  // the player finish the same puzzle again, and the stats counted it twice.
+  useEffect(() => {
+    const followOtherTab = e => {
+      const savedGame = readSavedGame()
+      if (
+        e.key === 'current-game' &&
+        savedGame &&
+        isSameGame(savedGame, answer, tridleNumber)
+      ) {
+        showGame(savedGame.gameStatus, savedGame.selectedRow, savedGame.pastWords)
+      }
+    }
+    window.addEventListener('storage', followOtherTab)
+    return () => window.removeEventListener('storage', followOtherTab)
+  }, [answer, tridleNumber])
 
   const addLetterToCurrWord = key => {
     // Don't allow input after game has finished
@@ -163,6 +206,19 @@ const Tridle = () => {
     setCurrWord([])
   }
 
+  // Chrome focuses a button on a mouse click, and Enter then clicks it again:
+  // after C, A, T on the on-screen keys, Enter submitted CAT and typed a second
+  // T. Clicked buttons don't take focus, so Enter only means submit.
+  useEffect(() => {
+    const keepFocusOffButtons = e => {
+      if (e.target.closest('.modal') || !e.target.closest('button')) return
+      e.preventDefault()
+      document.activeElement.blur()
+    }
+    document.addEventListener('mousedown', keepFocusOffButtons)
+    return () => document.removeEventListener('mousedown', keepFocusOffButtons)
+  }, [])
+
   // Event Listeners
   useEffect(() => {
     // If the currWord is LTRS_IN_WORD characters long, check it's validity as a word
@@ -175,14 +231,21 @@ const Tridle = () => {
     }
     // Call functions based on keyboard event listeners
     const keyEvents = e => {
+      // Keys pressed while a dialog is open are for the dialog
+      if (document.body.classList.contains('ReactModal__Body--open')) return
       if (gameStatus === 'IN_PROGRESS') {
+        // Enter belongs to the button the player tabbed to, if there is one
+        if (e.key === 'Enter' && e.target.closest?.('button, a')) return
         // If a letter is typed, add that letter to the current word as long as the current word isn't max length
         if (
           e.key.length === 1 &&
           e.key.match(/^[a-zA-Z]*$/) &&
           !e.altKey &&
-          !e.ctrlKey
+          !e.ctrlKey &&
+          !e.metaKey
         ) {
+          // A closed dialog hands focus back to the button that opened it
+          document.activeElement.blur()
           if (currWord.length >= LTRS_IN_WORD) {
             return
           }
