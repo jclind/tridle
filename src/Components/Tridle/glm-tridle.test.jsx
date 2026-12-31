@@ -300,6 +300,21 @@ describe('input rules', () => {
   })
 })
 
+describe('keys that are not guesses', () => {
+  it('ignores a letter pressed with Command, Control or Option', () => {
+    pinAnswer('CAT')
+    const { container } = render(<Tridle />)
+
+    act(() => {
+      for (const modifier of ['metaKey', 'ctrlKey', 'altKey']) {
+        fireEvent.keyDown(window, { key: 'c', [modifier]: true })
+      }
+    })
+
+    expect(tileLetters(rows(container)[0])).toEqual(['', '', ''])
+  })
+})
+
 describe('keyboard colours', () => {
   it('keeps a key yellow when the same guess also greys a repeat of it', () => {
     // AHA against CAT colours in/nin/nin. The A key must stay yellow.

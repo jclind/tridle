@@ -214,7 +214,8 @@ const Tridle = () => {
           e.key.length === 1 &&
           e.key.match(/^[a-zA-Z]*$/) &&
           !e.altKey &&
-          !e.ctrlKey
+          !e.ctrlKey &&
+          !e.metaKey
         ) {
           if (currWord.length >= LTRS_IN_WORD) {
             return
