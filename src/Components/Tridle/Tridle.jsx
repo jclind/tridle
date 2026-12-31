@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import TridleRow from '../TridleRow/TridleRow'
 import KeyBoard from './KeyBoard/KeyBoard'
 import EndGameModal from '../EndGameModal/EndGameModal'
@@ -54,22 +54,32 @@ const Tridle = () => {
     // }
   }, [gameStatus])
 
-  const resetGame = () => {
-    setGameStatus('IN_PROGRESS')
+  const showGame = (gameStatus, selectedRow, pastWords) => {
+    setGameStatus(gameStatus)
     setGameOverModal(false)
-    setSelectedRow(0)
-    setPastWords([])
+    setSelectedRow(selectedRow)
+    setPastWords(pastWords)
     setCurrWord([])
   }
 
+  // The day the game on the board belongs to
+  const boardDay = useRef(tridleNumber)
+
   // Set localStorage if pastWords or the day changes
   useEffect(() => {
+    const isNewDay = boardDay.current !== tridleNumber
+    boardDay.current = tridleNumber
     if (
       localCurrGameData &&
       !isSameGame(localCurrGameData, answer, tridleNumber)
     ) {
       setLocalStorage('IN_PROGRESS', 0, [], answer, tridleNumber)
-      resetGame()
+      showGame('IN_PROGRESS', 0, [])
+    } else if (isNewDay && localCurrGameData) {
+      // Another tab already started today's game. The board here still holds
+      // yesterday's, so saving it would overwrite today's.
+      const { gameStatus, selectedRow, pastWords } = localCurrGameData
+      showGame(gameStatus, selectedRow, pastWords)
     } else {
       setLocalStorage(gameStatus, selectedRow, pastWords, answer, tridleNumber)
     }

@@ -7,6 +7,8 @@ import { answers } from '../../assets/data/threeLetterWords'
 vi.mock('../../client/analytics', () => ({ logGameEvent: vi.fn() }))
 vi.mock('../../client/firebase', () => ({ app: {}, db: {}, analytics: {} }))
 
+const HOUR = 60 * 60 * 1000
+
 // 11:00 on answer-day idx, in the suite's zone (vite.config.mjs)
 const goToDay = (idx, hour = 11) =>
   vi.setSystemTime(new Date(2022, 2, 30 + idx, hour))
@@ -81,5 +83,35 @@ describe('an answer that comes up twice', () => {
     expect(board(next.container)).toBe('')
     guess(answers[39])
     expect(readStats().totalGames).toBe(2)
+  })
+})
+
+describe('two tabs open at midnight', () => {
+  it("picks up today's game from the other tab instead of yesterday's board", () => {
+    goToDay(10, 23)
+    const { container } = render(<Tridle />)
+    guess(answers[10])
+    expect(readGame().gameStatus).toBe('WON')
+
+    // The other tab rolls over first and its player makes a guess there.
+    const today = {
+      gameStatus: 'IN_PROGRESS',
+      selectedRow: 1,
+      pastWords: [
+        {
+          word: 3,
+          words: [...'FOX'].map(letter => ({ letter, position: 'nin' })),
+        },
+      ],
+      solution: answers[11].toUpperCase(),
+    }
+    localStorage.setItem('current-game', JSON.stringify(today))
+    act(() => {
+      vi.advanceTimersByTime(HOUR)
+    })
+
+    expect(board(container)).toBe('FOX')
+    expect(readGame()).toMatchObject(today)
+    expect(screen.queryByText('Puzzle Solved!')).toBeNull()
   })
 })
