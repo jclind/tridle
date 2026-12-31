@@ -2,25 +2,28 @@ import { useState, useEffect } from 'react'
 import TridleRow from '../TridleRow/TridleRow'
 import KeyBoard from './KeyBoard/KeyBoard'
 import EndGameModal from '../EndGameModal/EndGameModal'
-import { getTridleNumber } from '../../util/useDailyAnswer'
 import { setLocalStorage, setUserGameStats } from '../../util/setLocalStorage'
 import { logGameEvent } from '../../client/analytics'
 
 import './Tridle.scss'
 import { threeLetterWords } from '../../assets/data/threeLetterWords'
-import { useDailyAnswer } from '../../util/useDailyAnswer'
+import { useTridleNumber, answerFor } from '../../util/useDailyAnswer'
 
 const NUM_GUESSES = 8
 const LTRS_IN_WORD = 3
 
+// The answer alone can't say which day a saved game is from: 52 answers come up
+// more than once, and YET comes up twice in three days. Games saved before the
+// number was stored have only the answer to go by.
+const isSameGame = (savedGame, answer, tridleNumber) =>
+  savedGame.solution === answer &&
+  (savedGame.tridleNumber === undefined ||
+    savedGame.tridleNumber === tridleNumber)
+
 const Tridle = () => {
   // Get daily answer
-  const answer = useDailyAnswer()
-  const [tridleNumber, setTridleNumber] = useState(getTridleNumber)
-
-  useEffect(() => {
-    setTridleNumber(getTridleNumber)
-  }, [answer])
+  const tridleNumber = useTridleNumber()
+  const answer = answerFor(tridleNumber)
 
   let localCurrGameData = JSON.parse(localStorage.getItem('current-game'))
 
@@ -59,17 +62,20 @@ const Tridle = () => {
     setCurrWord([])
   }
 
-  // Set localStorage if pastWords or answer changes
+  // Set localStorage if pastWords or the day changes
   useEffect(() => {
-    if (localCurrGameData && localCurrGameData.solution !== answer) {
-      setLocalStorage('IN_PROGRESS', 0, [], answer)
+    if (
+      localCurrGameData &&
+      !isSameGame(localCurrGameData, answer, tridleNumber)
+    ) {
+      setLocalStorage('IN_PROGRESS', 0, [], answer, tridleNumber)
       resetGame()
     } else {
-      setLocalStorage(gameStatus, selectedRow, pastWords, answer)
+      setLocalStorage(gameStatus, selectedRow, pastWords, answer, tridleNumber)
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pastWords, answer])
+  }, [pastWords, tridleNumber])
 
   const addLetterToCurrWord = key => {
     // Don't allow input after game has finished

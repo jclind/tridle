@@ -1,9 +1,16 @@
-export const setLocalStorage = (gameStatus, selectedRow, pastWords, answer) => {
+export const setLocalStorage = (
+  gameStatus,
+  selectedRow,
+  pastWords,
+  answer,
+  tridleNumber
+) => {
   const data = {
     gameStatus,
     selectedRow,
     pastWords,
     solution: answer,
+    tridleNumber,
   }
   localStorage.setItem('current-game', JSON.stringify(data))
 }

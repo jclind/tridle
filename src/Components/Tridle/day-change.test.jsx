@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act } from 'react'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import Tridle from './Tridle'
 import { answers } from '../../assets/data/threeLetterWords'
 
@@ -22,6 +22,7 @@ const board = container =>
     .map(tile => tile.textContent)
     .join('')
 const readGame = () => JSON.parse(localStorage.getItem('current-game'))
+const readStats = () => JSON.parse(localStorage.getItem('user-game-stats'))
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
@@ -60,5 +61,25 @@ describe('a tab that slept through midnight', () => {
     })
 
     expect(board(container)).toBe('')
+  })
+})
+
+describe('an answer that comes up twice', () => {
+  it('starts a fresh game when the last one played had the same answer', () => {
+    // YET is the answer on day 37 and again on day 39. Skipping day 38 used
+    // to bring back the finished day-37 game and lock the player out.
+    expect(answers[37]).toBe(answers[39])
+    goToDay(37)
+    const { unmount } = render(<Tridle />)
+    guess(answers[37])
+    expect(screen.getByText('Puzzle Solved!')).toBeTruthy()
+    unmount()
+
+    goToDay(39)
+    const next = render(<Tridle />)
+    expect(screen.queryByText('Puzzle Solved!')).toBeNull()
+    expect(board(next.container)).toBe('')
+    guess(answers[39])
+    expect(readStats().totalGames).toBe(2)
   })
 })
