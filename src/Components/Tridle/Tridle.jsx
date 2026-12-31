@@ -208,6 +208,8 @@ const Tridle = () => {
     }
     // Call functions based on keyboard event listeners
     const keyEvents = e => {
+      // Keys pressed while a dialog is open are for the dialog
+      if (document.body.classList.contains('ReactModal__Body--open')) return
       if (gameStatus === 'IN_PROGRESS') {
         // If a letter is typed, add that letter to the current word as long as the current word isn't max length
         if (

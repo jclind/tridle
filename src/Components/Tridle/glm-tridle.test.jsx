@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act } from 'react'
 import { render, fireEvent, screen } from '@testing-library/react'
 import Tridle from './Tridle'
+import InfoModal from '../Navbar/InfoModal/InfoModal'
 import { threeLetterWords, answers } from '../../assets/data/threeLetterWords'
 import { logGameEvent } from '../../client/analytics'
 
@@ -312,6 +313,22 @@ describe('keys that are not guesses', () => {
     })
 
     expect(tileLetters(rows(container)[0])).toEqual(['', '', ''])
+  })
+
+  it('ignores keys while a dialog is open', () => {
+    pinAnswer('CAT')
+    const { container } = render(
+      <>
+        <Tridle />
+        <InfoModal infoModalOpen={true} setInfoModalOpen={() => {}} />
+      </>
+    )
+
+    typeWord('dog')
+    submit()
+
+    expect(tileLetters(rows(container)[0])).toEqual(['', '', ''])
+    expect(readGame().selectedRow).toBe(0)
   })
 })
 
