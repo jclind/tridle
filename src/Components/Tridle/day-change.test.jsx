@@ -3,6 +3,7 @@ import { act } from 'react'
 import { render, screen } from '@testing-library/react'
 import Tridle from './Tridle'
 import { answers } from '../../assets/data/threeLetterWords'
+import { setUserGameStats } from '../../util/setLocalStorage'
 
 vi.mock('../../client/analytics', () => ({ logGameEvent: vi.fn() }))
 vi.mock('../../client/firebase', () => ({ app: {}, db: {}, analytics: {} }))
@@ -113,5 +114,36 @@ describe('two tabs open at midnight', () => {
     expect(board(container)).toBe('FOX')
     expect(readGame()).toMatchObject(today)
     expect(screen.queryByText('Puzzle Solved!')).toBeNull()
+  })
+})
+
+describe('two tabs open on the same day', () => {
+  it('counts the game once when it was finished in the other tab', () => {
+    goToDay(10)
+    render(<Tridle />)
+    const solution = answers[10].toUpperCase()
+
+    localStorage.setItem(
+      'current-game',
+      JSON.stringify({
+        gameStatus: 'WON',
+        selectedRow: 1,
+        pastWords: [
+          {
+            word: 3,
+            words: [...solution].map(letter => ({ letter, position: 'eq' })),
+          },
+        ],
+        solution,
+        tridleNumber: 10,
+      })
+    )
+    setUserGameStats('WON', 1)
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'current-game' }))
+    })
+    guess(answers[10])
+
+    expect(readStats()).toMatchObject({ totalGames: 1, winStreak: 1 })
   })
 })

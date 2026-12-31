@@ -87,6 +87,23 @@ const Tridle = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pastWords, tridleNumber])
 
+  // Follow the game when another tab plays it. A tab left on an older board let
+  // the player finish the same puzzle again, and the stats counted it twice.
+  useEffect(() => {
+    const followOtherTab = e => {
+      const savedGame = JSON.parse(localStorage.getItem('current-game'))
+      if (
+        e.key === 'current-game' &&
+        savedGame &&
+        isSameGame(savedGame, answer, tridleNumber)
+      ) {
+        showGame(savedGame.gameStatus, savedGame.selectedRow, savedGame.pastWords)
+      }
+    }
+    window.addEventListener('storage', followOtherTab)
+    return () => window.removeEventListener('storage', followOtherTab)
+  }, [answer, tridleNumber])
+
   const addLetterToCurrWord = key => {
     // Don't allow input after game has finished
     if (
